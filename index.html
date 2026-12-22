@@ -1006,10 +1006,10 @@ function drawTracers(){
 }
 function withClip(clip,top,y,fn){if(y<=clip){fn();return}if(top>=clip)return;ctx.save();ctx.beginPath();ctx.rect(0,0,W,clip);ctx.clip();fn();ctx.restore()}
 
-// arcade renderer: the road and scenery are drawn straight into a 480x270 buffer, snapped to a clean 512-colour palette (no dither),
+// arcade renderer: the road and scenery are drawn straight into a 480x270 buffer, snapped to a smooth 4096-colour arcade palette (no dither),
 // then blown up with hard pixel edges; the HUD and menus are drawn on top at full size in pixel fonts
 const PXW=480,PXH=270,pxC=document.createElement('canvas');pxC.width=PXW;pxC.height=PXH;const pxX=pxC.getContext('2d',{willReadFrequently:true});
-const QLUT=new Uint8ClampedArray(256);for(let i=0;i<256;i++)QLUT[i]=Math.min(255,Math.round(i/36.43)*36.43);
+const QLUT=new Uint8ClampedArray(256);for(let i=0;i<256;i++)QLUT[i]=Math.round(i/17)*17;
 let mainCtx=null;
 function arcadeBegin(){mainCtx=ctx;ctx=pxX;ctx.setTransform(PXW/W,0,0,PXH/H,0,0)}
 function arcadePass(){if(!mainCtx)return;const im=pxX.getImageData(0,0,PXW,PXH),d=im.data;
