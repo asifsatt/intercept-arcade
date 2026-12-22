@@ -28,7 +28,7 @@ header p{margin:0;color:#d9c7ff;max-width:60ch}
 .screen{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;
  box-shadow:0 0 0 4px #000,0 0 0 10px #2a2a36,0 0 0 13px #d0102a,0 0 0 18px #111,0 14px 40px #000;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
-.screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.45) 100%);mix-blend-mode:multiply;z-index:6}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.1) 0 1px,transparent 1px 4px),radial-gradient(ellipse at center,transparent 70%,rgba(0,0,0,.3) 100%);mix-blend-mode:multiply;z-index:6}
 .touch{position:absolute;inset:0;display:none;pointer-events:none}
 .touch.on{display:block}
 .menuopen .touch.on{display:none}
@@ -1006,15 +1006,14 @@ function drawTracers(){
 }
 function withClip(clip,top,y,fn){if(y<=clip){fn();return}if(top>=clip)return;ctx.save();ctx.beginPath();ctx.rect(0,0,W,clip);ctx.clip();fn();ctx.restore()}
 
-// arcade renderer: the road and scenery are drawn straight into a 320x180 buffer, colour-quantised with an ordered dither,
+// arcade renderer: the road and scenery are drawn straight into a 480x270 buffer, snapped to a clean 512-colour palette (no dither),
 // then blown up with hard pixel edges; the HUD and menus are drawn on top at full size in pixel fonts
-const PXW=320,PXH=180,pxC=document.createElement('canvas');pxC.width=PXW;pxC.height=PXH;const pxX=pxC.getContext('2d',{willReadFrequently:true});
-const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>Math.round((v/16-.47)*42)),QLUT=new Uint8ClampedArray(768);
-for(let i=0;i<768;i++){const v=i-256;QLUT[i]=Math.max(0,Math.min(255,Math.round(v/51)*51))}
+const PXW=480,PXH=270,pxC=document.createElement('canvas');pxC.width=PXW;pxC.height=PXH;const pxX=pxC.getContext('2d',{willReadFrequently:true});
+const QLUT=new Uint8ClampedArray(256);for(let i=0;i<256;i++)QLUT[i]=Math.min(255,Math.round(i/36.43)*36.43);
 let mainCtx=null;
 function arcadeBegin(){mainCtx=ctx;ctx=pxX;ctx.setTransform(PXW/W,0,0,PXH/H,0,0)}
 function arcadePass(){if(!mainCtx)return;const im=pxX.getImageData(0,0,PXW,PXH),d=im.data;
- for(let y=0,i=0;y<PXH;y++){const row=(y&3)*4;for(let x=0;x<PXW;x++,i+=4){const b=BAYER[row+(x&3)]+256;d[i]=QLUT[d[i]+b];d[i+1]=QLUT[d[i+1]+b];d[i+2]=QLUT[d[i+2]+b]}}
+ for(let i=0,n=d.length;i<n;i+=4){d[i]=QLUT[d[i]];d[i+1]=QLUT[d[i+1]];d[i+2]=QLUT[d[i+2]]}
  pxX.putImageData(im,0,0);ctx=mainCtx;mainCtx=null;ctx.imageSmoothingEnabled=false;ctx.drawImage(pxC,0,0,W,H);ctx.imageSmoothingEnabled=true}
 function render(){
  arcadeBegin();try{renderWorld()}finally{arcadePass()}

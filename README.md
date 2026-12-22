@@ -2,7 +2,7 @@
 
 An 80s/90s arcade-style pursuit racer for iPhone and desktop browsers, built from the Night Intercept code base.
 
-- The world renders at 320×180 with a 216-colour ordered-dither palette, then scales up with hard pixel edges.
+- The world renders at 480×270 with a clean 512-colour palette, then scales up with hard pixel edges.
 - Pixel fonts, a chrome marquee logo, CRT scanlines and an arcade cabinet bezel.
 - 25 stages, four pursuit cars, three save slots, difficulty modes and star ratings, all free.
 
